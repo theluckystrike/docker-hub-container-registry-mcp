@@ -126,6 +126,28 @@ describe('docker-hub-container-registry-mcp', () => {
     expect(res.returned_count).toBe(1);
   });
 
+  it('falls back to OCI Registry v2 when Docker Hub returns HTTP 429', async () => {
+    const fallbackFetch: FetchText = async (url) => {
+      if (url.includes('hub.docker.com/v2/')) throw new Error('HTTP 429');
+      if (url.includes('auth.docker.io/token')) return JSON.stringify({ token: 'anon-tok' });
+      if (url.includes('/manifests/latest')) {
+        return JSON.stringify({
+          mediaType: 'application/vnd.oci.image.index.v1+json',
+          manifests: [
+            { digest: 'sha256:ocidigest1', size: 12345, platform: { os: 'linux', architecture: 'amd64' } },
+          ],
+        });
+      }
+      if (url.includes('/tags/list')) return JSON.stringify({ name: 'library/nginx', tags: ['1.27', 'latest'] });
+      throw new Error('HTTP 404');
+    };
+    const tagRes = await getTagDetails(fallbackFetch, { repository: 'nginx', tag: 'latest' });
+    expect(tagRes.digest).toBe('sha256:ocidigest1');
+    expect(tagRes.architectures).toEqual(['linux/amd64']);
+    const repoRes = await getRepositoryInfo(fallbackFetch, { repository: 'nginx' });
+    expect(repoRes.total_tags).toBe(2);
+  });
+
   it('normalizes future MCP protocol version headers cleanly', () => {
     const req = new Request('https://example.com/mcp', {
       method: 'POST',

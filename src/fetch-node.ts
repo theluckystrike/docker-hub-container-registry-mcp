@@ -1,4 +1,4 @@
-// Fetcher with polite User-Agent, hard timeout, one retry on 5xx/429/network error, and Node TTL cache.
+// Fetcher with polite User-Agent, hard timeout, one retry on 5xx/network error, and Node TTL cache.
 import type { FetchOpts, FetchText } from './types.js';
 
 export const USER_AGENT = 'mcpstamp-dockerhub/1.0 (hello@mcpstamp.com)';
@@ -18,6 +18,7 @@ export async function fetchOnce(url: string, opts: FetchOpts, init: RequestInit 
       headers: {
         'User-Agent': USER_AGENT,
         Accept: opts.accept ?? 'application/json,*/*',
+        ...(opts.headers ?? {}),
       },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -39,17 +40,18 @@ export async function fetchWithRetry(url: string, opts: FetchOpts, init: Request
     return await fetchOnce(url, opts, init);
   } catch (e) {
     const msg = (e as Error).message;
-    if (/HTTP 4\d\d/.test(msg) && !/HTTP 429/.test(msg)) throw e;
+    if (/HTTP 4\d\d/.test(msg)) throw e;
     await new Promise((r) => setTimeout(r, 800));
     return fetchOnce(url, opts, init);
   }
 }
 
 export const fetchTextNode: FetchText = async (url, opts = {}) => {
-  const hit = cache.get(url);
+  const key = opts.headers?.Authorization ? `${url}#auth` : url;
+  const hit = cache.get(key);
   if (hit && Date.now() - hit.at < hit.ttl * 1000) return hit.body;
   const body = await fetchWithRetry(url, opts);
   if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
-  cache.set(url, { at: Date.now(), ttl: opts.cacheTtl ?? 3600, body });
+  cache.set(key, { at: Date.now(), ttl: opts.cacheTtl ?? 3600, body });
   return body;
 };
