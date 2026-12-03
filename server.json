@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.theluckystrike/docker-hub-container-registry-mcp",
+  "title": "Docker Hub Container Registry MCP",
+  "description": "Live Docker Hub API v2 for container search, repo metadata, tags, multi-arch digests, and images.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/theluckystrike/docker-hub-container-registry-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://www.mcpstamp.com/free-servers/docker-hub-container-registry-mcp/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://docker-hub-container-registry-mcp.lipmichal.workers.dev/mcp"
+    }
+  ]
+}

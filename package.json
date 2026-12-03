@@ -1,0 +1,55 @@
+{
+  "name": "docker-hub-container-registry-mcp",
+  "version": "1.0.0",
+  "description": "Live Docker Hub API v2 for container repository search, image metadata, tag listings, multi-arch digest inspection, and official images over MCP.",
+  "type": "module",
+  "license": "MIT",
+  "author": "theluckystrike",
+  "mcpName": "io.github.theluckystrike/docker-hub-container-registry-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theluckystrike/docker-hub-container-registry-mcp"
+  },
+  "homepage": "https://www.mcpstamp.com/free-servers/docker-hub-container-registry-mcp/",
+  "bin": {
+    "docker-hub-container-registry-mcp": "dist/stdio.js"
+  },
+  "main": "dist/stdio.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && vitest run",
+    "start": "node dist/stdio.js",
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "docker",
+    "docker-hub",
+    "containers",
+    "oci",
+    "sbom",
+    "devops",
+    "supply-chain",
+    "cloudflare-workers"
+  ]
+}
